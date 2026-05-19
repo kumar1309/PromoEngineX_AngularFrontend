@@ -1,0 +1,10 @@
+.main-content {
+  margin-left: 250px;
+  margin-top: 56px;
+  padding: 24px;
+  min-height: calc(100vh - 56px);
+  background: var(--bs-body-bg);
+}
+@media (max-width: 768px) {
+  .main-content { margin-left: 0; }
+}

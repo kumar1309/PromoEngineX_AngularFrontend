@@ -1,0 +1,11 @@
+.signup-container { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--bs-body-bg); padding: 20px; }
+.signup-card { background: var(--bs-card-bg); border: 1px solid var(--bs-border-color); border-radius: 15px; box-shadow: 0 10px 40px rgba(0,0,0,0.3); width: 100%; max-width: 500px; padding: 40px; }
+.signup-header { text-align: center; margin-bottom: 30px; }
+.signup-header h1 { font-size: 1.8rem; font-weight: 700; color: var(--bs-body-color); margin-bottom: 10px; }
+.signup-header p { color: var(--bs-secondary-color); font-size: 0.95rem; }
+.form-group { margin-bottom: 20px; }
+.signup-footer { text-align: center; }
+.login-link, .back-link { color: #ffc107; text-decoration: none; font-weight: 600; }
+.login-link:hover, .back-link:hover { color: #ffb300; text-decoration: underline; }
+.back-link { display: inline-block; margin-top: 15px; font-weight: 500; }
+@media (max-width: 600px) { .signup-card { padding: 30px 20px; } .signup-header h1 { font-size: 1.5rem; } }

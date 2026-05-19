@@ -1,0 +1,11 @@
+.login-container { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--bs-body-bg); padding: 20px; }
+.login-card { background: var(--bs-card-bg); border: 1px solid var(--bs-border-color); border-radius: 15px; box-shadow: 0 10px 40px rgba(0,0,0,0.3); width: 100%; max-width: 450px; padding: 40px; }
+.login-header { text-align: center; margin-bottom: 30px; }
+.login-header h1 { font-size: 1.8rem; font-weight: 700; color: var(--bs-body-color); margin-bottom: 10px; }
+.login-header p { color: var(--bs-secondary-color); font-size: 0.95rem; }
+.form-group { margin-bottom: 20px; }
+.demo-credentials { background: var(--bs-tertiary-bg); padding: 15px; border-radius: 8px; border: 1px solid var(--bs-border-color); }
+.login-footer { text-align: center; margin-bottom: 20px; }
+.back-link { color: #ffc107; text-decoration: none; font-weight: 500; }
+.back-link:hover { color: #ffb300; text-decoration: underline; }
+@media (max-width: 600px) { .login-card { padding: 30px 20px; } .login-header h1 { font-size: 1.5rem; } }

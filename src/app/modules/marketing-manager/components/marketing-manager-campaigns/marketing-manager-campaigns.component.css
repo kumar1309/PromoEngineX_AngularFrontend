@@ -1,0 +1,5 @@
+.campaigns-page { padding: 20px; }
+.checkbox-list { background: var(--bs-tertiary-bg); padding: 10px; border-radius: 8px; max-height: 200px; overflow-y: auto; border: 1px solid var(--bs-border-color); }
+.checkbox-item { display: flex; align-items: center; padding: 7px 0; }
+.checkbox-item input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; flex-shrink: 0; }
+.checkbox-item label { margin-bottom: 0; cursor: pointer; font-size: 0.9rem; }

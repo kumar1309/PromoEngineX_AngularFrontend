@@ -1,0 +1,184 @@
+<div class="shop-page">
+
+  <!-- Campaign Carousel (Amazon-style banners) -->
+  @if (campaigns.length > 0) {
+    <div class="campaign-carousel">
+      <button class="carousel-arrow carousel-prev" (click)="prevCampaign()">
+        <i class="bi bi-chevron-left"></i>
+      </button>
+
+      <div class="carousel-track">
+        @for (campaign of campaigns; track campaign.campaignId; let i = $index) {
+          <div class="carousel-slide" [class.active]="i === currentCampaignIndex">
+            <div class="carousel-banner campaign-color-{{ i % 5 }}">
+              <div class="banner-content">
+                <div class="banner-tag"><i class="bi bi-megaphone-fill"></i> Active Campaign</div>
+                <h2 class="banner-title">{{ campaign.campaignName }}</h2>
+                <div class="banner-offer">{{ getCampaignDiscountLabel(campaign) }}</div>
+                <p class="banner-age">For age {{ campaign.minAge }}–{{ campaign.maxAge }} · Limited time offer</p>
+              </div>
+              <div class="banner-decoration">
+                <i class="bi bi-gift-fill"></i>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+
+      <button class="carousel-arrow carousel-next" (click)="nextCampaign()">
+        <i class="bi bi-chevron-right"></i>
+      </button>
+
+      <!-- Dots -->
+      @if (campaigns.length > 1) {
+        <div class="carousel-dots">
+          @for (campaign of campaigns; track campaign.campaignId; let i = $index) {
+            <button
+              class="dot"
+              [class.active]="i === currentCampaignIndex"
+              (click)="goToCampaign(i)">
+            </button>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Active Coupons Strip -->
+  @if (coupons.length > 0) {
+    <div class="coupons-strip">
+      <div class="strip-label"><i class="bi bi-tag-fill"></i> Available Offers</div>
+      <div class="coupons-scroll">
+        @for (coupon of coupons; track coupon.couponId) {
+          <div class="coupon-pill">
+            <span class="coupon-code">{{ coupon.couponCode }}</span>
+            <span class="coupon-sep">·</span>
+            <span class="coupon-val">{{ coupon.amount }}{{ coupon.discountType === 'PERCENTAGE' ? '%' : '₹' }} OFF</span>
+            <span class="coupon-sep">·</span>
+            <span class="coupon-min">Min ₹{{ coupon.minCartValue }}</span>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Category Filter Bar -->
+  <div class="category-filter-bar">
+    <div class="filter-inner">
+      @if (filterLabel) {
+        <span class="filter-active-label">
+          <i class="bi bi-funnel-fill"></i> {{ filterLabel }}
+        </span>
+      }
+      <button
+        (click)="filterByCategory(null)"
+        [class.active]="selectedCategoryId === null"
+        class="category-filter-btn">
+        All Products
+      </button>
+      @for (cat of categories; track cat.categoryId) {
+        <button
+          (click)="filterByCategory(cat.categoryId)"
+          [class.active]="selectedCategoryId === cat.categoryId"
+          class="category-filter-btn">
+          {{ cat.categoryName }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Price Range + Sort Bar -->
+  <div class="advanced-filter-bar">
+    <div class="filter-advanced-inner">
+      <div class="price-range-group">
+        <i class="bi bi-currency-rupee"></i>
+        <input type="number" class="filter-input" [(ngModel)]="minPrice" (ngModelChange)="onFilterChange()"
+          placeholder="Min price" min="0">
+        <span class="range-sep">—</span>
+        <input type="number" class="filter-input" [(ngModel)]="maxPrice" (ngModelChange)="onFilterChange()"
+          placeholder="Max price" min="0">
+      </div>
+      <div class="sort-group">
+        <i class="bi bi-sort-down"></i>
+        <select class="filter-select" [(ngModel)]="sortOption" (ngModelChange)="onFilterChange()">
+          <option value="">Sort: Default</option>
+          <option value="price_asc">Price: Low to High</option>
+          <option value="price_desc">Price: High to Low</option>
+          <option value="name_az">Name: A → Z</option>
+          <option value="name_za">Name: Z → A</option>
+        </select>
+      </div>
+      @if (minPrice || maxPrice || sortOption) {
+        <button class="clear-filters-btn" (click)="clearFilters()">
+          <i class="bi bi-x-circle"></i> Clear
+        </button>
+      }
+      <span class="results-count">{{ filteredProducts.length }} product{{ filteredProducts.length !== 1 ? 's' : '' }}</span>
+    </div>
+  </div>
+
+  <!-- Products Section -->
+  <div class="products-section">
+    @if (filteredProducts.length > 0) {
+      <div class="products-grid">
+        @for (product of filteredProducts; track product.productId) {
+          <div class="product-card" [class.out-of-stock]="isOutOfStock(product)">
+            <div class="product-image">
+              <img [src]="product.imageUrl || 'assets/placeholder.png'" [alt]="product.name"
+                   (error)="$any($event.target).src='https://placehold.co/250x180?text=No+Image'">
+              @if (isOutOfStock(product)) {
+                <div class="badge-offer out-of-stock-badge">
+                  <i class="bi bi-x-circle"></i> Not Available
+                </div>
+              } @else {
+                @if (getDiscountedPrice(product) !== null) {
+                  <div class="badge-offer promo-badge">
+                    <i class="bi bi-percent"></i> Promo
+                  </div>
+                }
+                @if (getCampaignLabel(product)) {
+                  <div class="badge-offer campaign-badge">
+                    <i class="bi bi-megaphone-fill"></i> {{ getCampaignLabel(product) }}
+                  </div>
+                }
+              }
+            </div>
+            <div class="product-info">
+              <h6>{{ product.name }}</h6>
+              <p class="product-category">{{ product.categoryName }}</p>
+              <div class="product-footer">
+                <div class="price-wrapper">
+                  @if (!isOutOfStock(product) && getDiscountedPrice(product) !== null) {
+                    <span class="original-price">₹{{ product.price | number: '1.2-2' }}</span>
+                  }
+                  @if (isOutOfStock(product)) {
+                    <span class="price out-of-stock-price">Not Available</span>
+                  } @else {
+                    <span class="price" [class.discounted]="getDiscountedPrice(product) !== null">
+                      ₹{{ (getDiscountedPrice(product) ?? product.price) | number: '1.2-2' }}
+                    </span>
+                  }
+                </div>
+                <button
+                  (click)="addToCart(product)"
+                  class="btn-add-cart"
+                  [disabled]="isOutOfStock(product)">
+                  @if (isOutOfStock(product)) {
+                    <i class="bi bi-x-circle"></i> Sold Out
+                  } @else {
+                    <i class="bi bi-cart-plus"></i> Add
+                  }
+                </button>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="no-products">
+        <i class="bi bi-inbox"></i>
+        <p>No products found</p>
+      </div>
+    }
+  </div>
+</div>

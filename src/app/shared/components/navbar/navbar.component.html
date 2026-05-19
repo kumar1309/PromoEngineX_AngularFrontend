@@ -1,0 +1,93 @@
+<nav class="navbar">
+  <div class="navbar-container">
+    <div class="navbar-brand">
+      <i class="bi bi-lightning-fill"></i>
+      <span>PromoEngineX</span>
+    </div>
+
+    <!-- Customer: search bar in center -->
+    @if (isCustomer) {
+      <div class="navbar-search">
+        <div class="search-wrapper">
+          <i class="bi bi-search search-icon"></i>
+          <input
+            type="text"
+            class="navbar-search-input"
+            [(ngModel)]="customerSearchTerm"
+            (input)="onSearchInput()"
+            placeholder="Search products...">
+        </div>
+      </div>
+    }
+
+    <div class="navbar-right">
+      <!-- Cart icon (customer only) -->
+      @if (isCustomer) {
+        <a routerLink="/customer/cart" class="cart-btn">
+          <i class="bi bi-cart3"></i>
+          @if (cartCount > 0) {
+            <span class="cart-badge">{{ cartCount }}</span>
+          }
+        </a>
+      }
+
+      <!-- Notification Bell (internal users only) -->
+      @if (isInternalUser) {
+        <div class="notification-bell">
+          <button class="btn-notif" (click)="toggleNotifications()">
+            <i class="bi bi-bell"></i>
+            @if (unreadCount > 0) {
+              <span class="notif-badge">{{ unreadCount }}</span>
+            }
+          </button>
+
+          @if (showNotifications) {
+            <div class="notif-dropdown">
+              <div class="notif-header">
+                <span>Notifications</span>
+                @if (unreadCount > 0) {
+                  <span class="unread-count">{{ unreadCount }} unread</span>
+                }
+              </div>
+              @for (notif of notifications.slice(0, 8); track notif.notificationId) {
+                <div
+                  class="notif-item"
+                  [class.unread]="notif.status === 'UNREAD'">
+                  <div class="notif-body">
+                    <div class="notif-msg">{{ notif.message }}</div>
+                    <div class="notif-meta">
+                      <span class="badge bg-secondary">{{ notif.category }}</span>
+                      <span class="notif-time">{{ notif.createdAt | date: 'short' }}</span>
+                    </div>
+                  </div>
+                  @if (notif.status === 'UNREAD') {
+                    <button
+                      class="btn-mark-read"
+                      (click)="markAsRead(notif.notificationId, $event)">
+                      ✓ Read
+                    </button>
+                  }
+                </div>
+              }
+              @if (notifications.length === 0) {
+                <div class="notif-empty">No notifications</div>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Theme toggle -->
+      <button class="btn-theme-toggle" (click)="themeService.toggle()" [title]="themeService.isDark ? 'Switch to light mode' : 'Switch to dark mode'">
+        <i class="bi" [class.bi-sun-fill]="themeService.isDark" [class.bi-moon-fill]="!themeService.isDark"></i>
+      </button>
+
+      <div class="user-info">
+        <span class="user-name">{{ userName }}</span>
+        <button class="btn-logout" (click)="onLogout()">
+          <i class="bi bi-box-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</nav>
